@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JusticeCam | Sébastien Mbiendji</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Sébastien Mbiendji</h1><nav><a href="index.html">Home</a><a href="justicecam.html" class=on>JusticeCam</a><a href="projects.html">Projects</a><a href="teaching.html">Teaching</a><a href="contact.html">Contact</a></nav></header>
+<main>
+<h2>JusticeCam</h2>
+<p><b>A platform that turns Cameroonian court decisions into a queryable and interoperable knowledge graph, based on ontological modelling.</b><br>
+Master's thesis (Institut Saint Jean), carried out at CENADI, the National Centre for the Development of Digital Information, Cameroon. Defended in November 2026.<br>
+Supervisors: Dr Tekouabou Stéphane and Mr Epie Goddy.</p>
+<figure><a href="jc-title.jpg"><img src="jc-title.jpg" alt="JusticeCam: structuring, ontologies, knowledge graphs" loading="lazy"></a><figcaption>JusticeCam: structuring, ontologies, knowledge graphs</figcaption></figure>
+
+<h3>The context</h3>
+<p>CENADI is the Cameroonian government's primary advisory and implementation agency for information technology, and plays a key role in modernising public administration. I joined it as an intern in March 2026 to work on judicial documents. When I moved to AIMS Rwanda in September, I continued the application from abroad to complete it.</p>
+<h3>The problem</h3>
+<ul>
+<li>Court decisions are long, unstructured documents, often PDF files or scans.</li>
+<li>The people, courts, legal texts and outcomes they contain are hard to search, count or compare.</li>
+<li>Links between decisions, such as appeals, earlier rulings cited or actors in several cases, stay hidden.</li>
+<li>A large language model used alone can invent facts (hallucination) and give different answers to the same question (non-determinism), which is unacceptable in law.</li>
+</ul>
+<h3>What JusticeCam does</h3>
+<p>JusticeCam reads decisions, models them according to a Cameroonian legal ontology, and stores the result as a knowledge graph. Users can then question it in French or English, explore actor networks, follow indicators and exchange data with other systems. The assistant answers by citing its sources.</p>
+<figure><a href="jc-home.jpg"><img src="jc-home.jpg" alt="Home page: judgments analysed, courts, people and links between judgments" loading="lazy"></a><figcaption>Home page: judgments analysed, courts, people and links between judgments</figcaption></figure>
+
+<h3>Research question and hypotheses</h3>
+<p><i>How can Cameroonian court decisions in PDF be turned automatically into a knowledge graph that is faithful to the text, compliant with an ontology, interoperable and queryable in natural language?</i></p>
+<ul>
+<li><b>H1, ontology, LLM and validation:</b> recover at least 85% of the elements, with fewer than 10% orphan nodes.</li>
+<li><b>H2, critic agent:</b> a critic that reviews the modeller improves the result.</li>
+<li><b>H3, chatbot on the graph:</b> at least 85% correct answers, with no invented decision.</li>
+<li><b>H4, RDF export:</b> the same results in SPARQL and Cypher, with SHACL constraints respected.</li>
+</ul>
+<h3>Where generative AI, agentic AI and NLP meet</h3>
+<ul>
+<li><b>Natural language processing:</b> extracting text and structure from judicial documents, identifying the legal information in them, and understanding questions asked in everyday language.</li>
+<li><b>Generative AI:</b> large language models turn text into structured models, generate graph queries and write answers.</li>
+<li><b>Agentic AI:</b> instead of one model doing everything, several agents share the work and check one another.</li>
+<li><b>Knowledge graphs and ontologies:</b> they give the models a structured, verifiable source of facts to reason over.</li>
+</ul>
+<h3>The six pillars</h3>
+<p>The graph is stored in Neo4j and described by an OWL ontology (version 7: 268 classes and 234 relations). There is a single writing path: only Pillar 1 writes to the graph, and the other parts read it.</p>
+<h4>Pillar 1. ETL: from PDF to graph</h4>
+<p>The text of each decision is extracted with pypdfium2, or with Docling and OCR for documents that need it. <b>Verifier</b>, <b>modeller</b> and <b>critic</b> agents work on the model, which is validated against the ontology before being loaded into Neo4j with Cypher.</p>
+<h4>Pillar 2. Chatbot: questions in natural language</h4>
+<p>It combines an <b>orchestrator</b> with text-to-Cypher generation, an analytical catalogue, a search engine and retrieval-augmented generation (RAG) on the ontology. Answers come with their sources and Mermaid diagrams. In the final local configuration the chatbot critic is disabled, because it did not improve accuracy.</p>
+<figure><a href="jc-assistant.jpg"><img src="jc-assistant.jpg" alt="Legal assistant: an answer grounded in the ontology" loading="lazy"></a><figcaption>Legal assistant: an answer grounded in the ontology</figcaption></figure>
+
+<figure><a href="jc-answer.jpg"><img src="jc-answer.jpg" alt="An answer with its sources and the procedural path of a case (element graph blurred)" loading="lazy"></a><figcaption>An answer with its sources and the procedural path of a case (element graph blurred)</figcaption></figure>
+
+<h4>Pillar 3. Business views: the graph put to use</h4>
+<p>Five views answer concrete professional questions: monitoring, investigation, legal systems, criminal record and OHADA.</p>
+<p><b>Monitoring:</b> judgments by region, department, year, court and subject, average delays, court workload and the most cited texts.</p>
+<figure><a href="jc-monitoring1.jpg"><img src="jc-monitoring1.jpg" alt="Monitoring: indicators, map, outcomes and subjects" loading="lazy"></a><figcaption>Monitoring: indicators, map, outcomes and subjects</figcaption></figure>
+
+<figure><a href="jc-monitoring2.jpg"><img src="jc-monitoring2.jpg" alt="Monitoring: court workload, delays and most cited laws" loading="lazy"></a><figcaption>Monitoring: court workload, delays and most cited laws</figcaption></figure>
+
+<p><b>Investigation:</b> networks linking people, companies, cases, lawyers and assets.</p>
+<figure><a href="jc-investigation.jpg"><img src="jc-investigation.jpg" alt="Investigation view (names replaced with placeholders)" loading="lazy"></a><figcaption>Investigation view (names replaced with placeholders)</figcaption></figure>
+
+<p><b>Criminal record:</b> whether a person has a final criminal conviction that has not been annulled, amnestied or erased by rehabilitation, within the decisions held in the base.</p>
+<figure><a href="jc-record.jpg"><img src="jc-record.jpg" alt="Criminal record view (names and references hidden)" loading="lazy"></a><figcaption>Criminal record view (names and references hidden)</figcaption></figure>
+
+<p><b>OHADA:</b> how the OHADA Uniform Acts on business law are applied in Cameroonian case law, including the Common Court of Justice and Arbitration (CCJA).</p>
+<figure><a href="jc-ohada.jpg"><img src="jc-ohada.jpg" alt="OHADA view: coverage of the Uniform Acts and CCJA judgments" loading="lazy"></a><figcaption>OHADA view: coverage of the Uniform Acts and CCJA judgments</figcaption></figure>
+
+<p><b>Legal systems:</b> distribution and comparison of decisions across legal systems.</p>
+<p>A graph explorer also lets the user zoom, search and expand the whole knowledge base.</p>
+<figure><a href="jc-explorer.jpg"><img src="jc-explorer.jpg" alt="Graph explorer (labels blurred to protect the people named)" loading="lazy"></a><figcaption>Graph explorer (labels blurred to protect the people named)</figcaption></figure>
+
+<h4>Pillar 4. Web application: Django and Vue</h4>
+<p>The application has a home page, the assistant, the five views, the graph explorer and an ingestion page where a PDF can be uploaded. A Django API serves the Vue interface, which works in French and English, with a Piper voice to read answers aloud. The agents are orchestrated with LangGraph, and the final configuration runs locally with gpt-oss:20b and qwen3-coder:30b.</p>
+<h4>Pillar 5. Evaluation: measure before claiming</h4>
+<p>The evaluation covers extraction coverage, the chatbot, ablation studies, an external test, and the fidelity of the RDF and Akoma Ntoso exports. The chatbot was first evaluated on 320 questions; new questions were then added, bringing the total to 484.</p>
+<p>Unless stated otherwise, these results are for the final local configuration.</p>
+<table>
+<tr><th>What was measured</th><th>Result</th></tr>
+<tr><td>Text fidelity, Docling and RapidOCR (mean of 2 external evaluators)</td><td>88%</td></tr>
+<tr><td>Modelling coverage (3 judgments)</td><td>87.1% (maximum 95.5%)</td></tr>
+<tr><td>F1 score on actors / on triples</td><td>93% / 61%</td></tr>
+<tr><td>Orphan nodes (target: below 10%)</td><td>11.6%</td></tr>
+<tr><td>Chatbot accuracy (484 questions)</td><td>90.9%</td></tr>
+<tr><td>Invented sources (484 questions)</td><td>0</td></tr>
+<tr><td>Executable read-only Cypher queries generated from text</td><td>92%</td></tr>
+<tr><td>Average time per question</td><td>about 55 s</td></tr>
+<tr><td>RDF export (14,832 elements)</td><td>no loss</td></tr>
+<tr><td>Same answers in SPARQL and Cypher</td><td>5 out of 5</td></tr>
+<tr><td>Valid Akoma Ntoso files</td><td>56 out of 56</td></tr>
+<tr><td>SHACL violations on the whole graph</td><td>1</td></tr>
+</table>
+<h4>Verdict on the hypotheses</h4>
+<table>
+<tr><th>Hypothesis</th><th>Verdict</th><th>Why</th></tr>
+<tr><td>H1</td><td>Validated, with a reservation</td><td>Coverage is above 85%, but orphan nodes (11.6%) remain above the 10% target.</td></tr>
+<tr><td>H2</td><td>Not validated locally</td><td>70% of the critic's alerts were correct, but F1 fell by 1.3 points. Chatbot accuracy was 57% with the critic and 60% without.</td></tr>
+<tr><td>H3</td><td>Validated</td><td>90.9% correct answers on 484 questions and no invented source.</td></tr>
+<tr><td>H4</td><td>Validated, with a reservation on types</td><td>No loss, identical answers on 5 queries, and one SHACL violation.</td></tr>
+</table>
+<h4>Comparing model configurations</h4>
+<table>
+<tr><th>Measure</th><th>First generation (DeepSeek and Phi)</th><th>Final local (gpt-oss:20b and qwen3-coder:30b)</th><th>Online test (Groq, gpt-oss-120b)</th></tr>
+<tr><td>ETL coverage</td><td>46.8%</td><td>87.1%</td><td>92.7%</td></tr>
+<tr><td>Orphan nodes</td><td>45%</td><td>11.6%</td><td>3%</td></tr>
+<tr><td>Time per decision</td><td>32 min</td><td>74 to 123 min</td><td>11 min</td></tr>
+<tr><td>Chatbot accuracy</td><td>88% (22 questions)</td><td>90.9% (484 questions)</td><td>94% (20 questions)</td></tr>
+<tr><td>Executable Cypher</td><td>25%</td><td>92%</td><td>92%</td></tr>
+<tr><td>Invented sources</td><td>0</td><td>0</td><td>0</td></tr>
+</table>
+<p>The chatbot accuracy figures come from question sets of different sizes, so they are not directly comparable. Running locally keeps the data in house, at the cost of much longer processing.</p>
+<h4>Pillar 6. Semantic web and interoperability</h4>
+<p>A court's information should not be locked inside one application. JusticeCam provides:</p>
+<ul>
+<li>an <b>RDF</b> export (TriG) with <b>ECLI</b> case identifiers;</li>
+<li><b>SHACL</b> checks and <b>OWL-RL</b> reasoning;</li>
+<li>a <b>SPARQL 1.1</b> access point;</li>
+<li><b>Akoma Ntoso 3.0</b> documents, validated against their XSD schema;</li>
+<li>a read-only gateway, protected by a key, for another machine on the local network.</li>
+</ul>
+<figure><a href="jc-gateway.jpg"><img src="jc-gateway.jpg" alt="Interoperability gateway" loading="lazy"></a><figcaption>Interoperability gateway</figcaption></figure>
+
+<h3>About the screenshots</h3>
+<p>To protect the people concerned, some details are hidden:</p>
+<ul>
+<li><b>Graph explorer:</b> the node labels are blurred, because they show names of people, magistrates and companies.</li>
+<li><b>Assistant answer:</b> the graph of elements found is blurred, because it shows names of people involved in cases.</li>
+<li><b>Investigation view:</b> names are replaced with placeholders.</li>
+<li><b>Criminal record view:</b> names and judgment references are hidden.</li>
+<li><b>Title slide:</b> the student number is blurred.</li>
+</ul>
+<p class="tools">The figures in the screenshots describe a research prototype, not official judicial statistics. The corpus includes some synthetic data added for testing.</p>
+</main>
+</body>
+</html>
